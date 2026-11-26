@@ -7,13 +7,13 @@ Todas las rutas del API están bajo la base `/api`. Las antiguas rutas de Spring
 Clientes: filtrado, paginación y ordenación
 ```shell
 curl -v http://localhost:8080/api/clientes
-curl -v "http://localhost:8080/api/clientes?nombre=juan"
+curl -v "http://localhost:8080/api/clientes?nombre=pepe"
 curl -v "http://localhost:8080/api/clientes?localidad=ourense"
 curl -v "http://localhost:8080/api/clientes?nombre=lopez&localidad=ourense"
-curl -v "http://localhost:8080/api/clientes?page=1&size=10"
+curl -v "http://localhost:8080/api/clientes?page=0&size=1"
 curl -v "http://localhost:8080/api/clientes?sort=nombre,asc"
-curl -v "http://localhost:8080/api/clientes?nombre=maria&localidad=ourense&page=0&size=5&sort=nombre,asc"
-curl -v http://localhost:8080/api/clientes/11111111A
+curl -v "http://localhost:8080/api/clientes?nombre=pepe&localidad=ourense&page=0&size=5&sort=nombre,asc"
+curl -v "http://localhost:8080/api/clientes/11111111A"
 ```
 
 Otros recursos
