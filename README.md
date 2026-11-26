@@ -1,25 +1,28 @@
 # Ejemplo Proyecto Spring 
-> DAGSS 2025-2026, semana 5
+> DAGSS 2026-2027, semana 5
 
-- Construido sobre proyecto [practica-4-spring-data-jpa](github.com/DAGSS-ESEI/practica-4-spring-data-rest)
+- Construido sobre proyecto [practica-4-spring-rest](https://github.com/DAGSS-ESEI/practica-4-spring-rest)
 - Ejemplo de uso de `Specifications` (Spring DATA JPA) y `Pageable` 
 
 ## Previo
 ### Requisitos previos
 
-- Servidor de BD MySQL
-- Maven (versión > 3.5.x)
+- Servidor de BD MySQL 8.0.46 (o compatible)
+- Java 25 (OpenJDK 25 u Oracle JDK 25)
+- Maven 3.9.8
 - (opcional) GIT
 - (opcional) IDE Java (VSCode, Eclipse, Netbeans, IntelliJ)
 - (recomendable) extensión *Spring Boot Extension Pack* en VSCode.
 
-**Nota:** En los equipos de laboratorio, puede ser conveniente establecer la variable de entorno JAVA_HOME, para que el comando `mvn` (Maven) compile y ejecute los proyectos siempre con el mismo JDK. 
+**Nota:** En los equipos de laboratorio puede ser conveniente establecer la variable de entorno `JAVA_HOME`, para que `mvn` compile y ejecute siempre con el mismo JDK.
 
 ```sh 
-export JAVA_HOME=/usr/lib/jvm/jdk-21 
+export JAVA_HOME=/usr/lib/jvm/jdk-25
 
 export PATH=$JAVA_HOME/bin:$PATH 
 ```
+
+*Ajustad la ruta a la instalación de Java 25 disponible en vuestro equipo.*
 
 ### Crear BD para los ejemplos  (si no se ha hecho antes)
 
@@ -40,6 +43,52 @@ mysql> set @@global.time_zone = '+00:00';
 mysql> set @@session.time_zone = '+00:00';
 ```
 
+#### Con servidor de BD en contenedor Docker
+
+Para no instalar MySQL localmente puede arrancarse un contenedor Docker (los datos se guardarán en un volumen gestionado por Docker llamado `dagss_mysql_dbdata`):
+
+```bash
+docker run -d --rm --name dagss-mysql \
+  -e MYSQL_DATABASE=pruebas_dagss \
+  -e MYSQL_USER=dagss \
+  -e MYSQL_PASSWORD=dagss \
+  -e MYSQL_ROOT_PASSWORD=rootpass \
+  -p 3307:3306 \
+  -v dagss_mysql_dbdata:/var/lib/mysql \
+  mysql:8.0.46
+```
+
+Y probar:
+
+```bash
+docker exec -it dagss-mysql mysql -udagss -pdagss --default-character-set=utf8mb4 pruebas_dagss -e "SHOW TABLES;"
+```
+
+En este caso, configurar en `application.properties`:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3307/pruebas_dagss
+```
+
+### Configurar _Datasource_
+
+Editar fichero `src/main/resources/application.properties` y establecer los valores de conexión a la BD:
+
+```properties
+# Docker (3307); para MySQL local usa jdbc:mysql://localhost:3306/pruebas_dagss
+spring.datasource.url=jdbc:mysql://localhost:3307/pruebas_dagss
+spring.datasource.username=dagss
+spring.datasource.password=dagss
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.jpa.hibernate.ddl-auto=create-drop
+spring.jpa.properties.hibernate.show_sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+spring.jpa.hibernate.naming.physical-strategy=org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+# detalles en https://www.baeldung.com/hibernate-field-naming-spring-boot
+```
+
+**Nota:** con `create-drop`, Hibernate crea el esquema al arrancar y lo elimina al parar la aplicación; los datos no se conservan entre ejecuciones.
+
 ## Estructura del proyecto
 
 En esta actualización del proyecto, se han hecho los siguientes cambios:
@@ -50,7 +99,7 @@ En esta actualización del proyecto, se han hecho los siguientes cambios:
   - `viveEnLocalidad(String)`: Búsqueda por localidad con coincidencia parcial e insensible a mayúsculas/minúsculas
   - `fromFilter(ClienteFilter)`: Método que combina especificaciones según los filtros proporcionados
 
-- **`ClienteDAO`**: Ahora implementa `JpaSpecificationExecutor<Cliente>`, lo que permite ejecutar consultas usando Specifications y obtener resultados paginados
+- **`ClienteDao`**: Ahora implementa `JpaSpecificationExecutor<Cliente>`, lo que permite ejecutar consultas usando Specifications y obtener resultados paginados
 
 Puedes encontrar más información sobre `Specification` y `JpaSpecificationExecutor` [aquí](https://docs.spring.io/spring-data/jpa/reference/jpa/specifications.html).
 
@@ -113,7 +162,7 @@ curl "http://localhost:8080/api/clientes?sort=nombre,asc"
 curl "http://localhost:8080/api/clientes?nombre=maria&localidad=ourense&page=0&size=5&sort=nombre,asc"
 
 # Obtener un cliente específico por DNI
-curl http://localhost:8080/api/clientes/1111111A
+curl http://localhost:8080/api/clientes/11111111A
 ```
 
 **Pruebas**: 

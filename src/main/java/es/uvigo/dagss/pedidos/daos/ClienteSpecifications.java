@@ -18,7 +18,7 @@ public class ClienteSpecifications {
     }
 
     public static Specification<Cliente> fromFilter(ClienteFilter filter) {
-        Specification<Cliente> spec = Specification.where(null);
+        Specification<Cliente> spec = (root, query, builder) -> builder.conjunction();
         
         if (filter.getNombre().isPresent()) {
             spec = spec.and(tieneNombre(filter.getNombre().get()));
