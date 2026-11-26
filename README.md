@@ -165,5 +165,6 @@ curl "http://localhost:8080/api/clientes?nombre=maria&localidad=ourense&page=0&s
 curl http://localhost:8080/api/clientes/11111111A
 ```
 
-**Pruebas**: 
-* Realiza pruebas enviando peticiones HTTP con `curl` o con extensiones que faciliten este trabajo. Más detalles [aquí](doc/peticiones_REST.md).
+**Pruebas**:
+* **Recomendado:** abrir [`requests.http`](requests.http) en VS Code con la extensión **REST Client** y pulsar "Send Request".
+* También puedes usar `curl`: ejemplos en [`doc/peticiones_REST.md`](doc/peticiones_REST.md).

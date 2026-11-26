@@ -1,0 +1,64 @@
+@base = http://localhost:8080/api
+@dni = 11111111A
+
+### Listar todos los clientes (Page)
+GET {{base}}/clientes
+
+### Filtrar por nombre
+GET {{base}}/clientes?nombre=Pepe
+
+### Filtrar por localidad
+GET {{base}}/clientes?localidad=Ourense
+
+### Combinar filtros
+GET {{base}}/clientes?nombre=Pepe&localidad=Ourense
+
+### Paginación y ordenación
+GET {{base}}/clientes?page=0&size=2&sort=nombre,asc
+
+### Cliente por DNI
+GET {{base}}/clientes/{{dni}}
+
+### Listar artículos
+GET {{base}}/articulos
+
+### Listar pedidos
+GET {{base}}/pedidos
+
+### Listar familias
+GET {{base}}/familias
+
+### Listar almacenes
+GET {{base}}/almacenes
+
+### Stock de un artículo en un almacén
+GET {{base}}/almacenes/1/articulos/1/stock
+
+### Crear un artículo
+POST {{base}}/articulos
+Content-Type: application/json
+
+{
+  "nombre": "tubo POST",
+  "descripcion": "enviado por POST",
+  "precioUnitario": 123.456,
+  "familia": {
+    "id": 1
+  }
+}
+
+### Crear un cliente
+POST {{base}}/clientes
+Content-Type: application/json
+
+{
+  "DNI": "33333333C",
+  "nombre": "Cliente POST",
+  "direccion": {
+    "domicilio": "calle 9",
+    "localidad": "Vigo",
+    "codigoPostal": "36200",
+    "provincia": "Pontevedra",
+    "telefono": "986000000"
+  }
+}
